@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo Phiếu Bảo Hành - POLY STORE</title>
+    <link rel="stylesheet" href="css/tailwind.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&family=Times+New+Roman:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Cấu hình mặc định cho App (Màn hình) */
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f0fdf4;
+            height: 100vh;
+            overflow: hidden; /* Chỉ ẩn cuộn trên màn hình */
+        }
+
+        /* KHỔ A4 CHUẨN */
+        .page-container {
+            width: 210mm;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            /* Chiều cao hiển thị trên màn hình */
+            height: 297mm; 
+            padding: 0;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .warranty-card {
+            font-family: 'Times New Roman', serif;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            padding: 20mm; /* Lề chuẩn khi xem trên màn hình */
+            box-sizing: border-box; 
+            font-size: 11pt;
+            color: #000;
+            line-height: 1.5; /* Tăng khoảng cách dòng một chút cho thoáng */
+        }
+
+        /* Container cho dòng text để căn chỉnh */
+        .dotted-line {
+            display: inline-block;
+            flex-grow: 1;
+            margin-left: 8px; /* Tăng khoảng cách giữa tiêu đề và nội dung */
+            position: relative;
+            /* height: 1.4em; Bỏ chiều cao cứng để text tự flow theo baseline */
+        }
+
+        /* Class riêng cho những dòng cần hiện dấu chấm */
+        .dotted-line.dots-visible {
+            border-bottom: 1px dotted #000;
+            height: 1.4em; /* Chỉ set chiều cao khi có dòng kẻ */
+        }
+        
+        .input-value {
+            /* Bỏ position absolute để text căn theo dòng (baseline) tự nhiên */
+            position: relative;
+            font-weight: bold;
+            color: #1a1a1a;
+            font-family: 'Roboto', sans-serif;
+            white-space: nowrap;
+            font-size: 11pt; 
+            width: 100%;
+            display: block;
+        }
+
+        /* Riêng cho dòng có dấu chấm thì cần căn chỉnh lại chút */
+        .dotted-line.dots-visible .input-value {
+            position: absolute;
+            bottom: 2px;
+            left: 0;
+            width: auto;
+        }
+
+        .section-title {
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 12pt;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            text-decoration: underline;
+        }
+
+        .policy-text {
+            text-align: justify;
+            margin-bottom: 6px;
+            line-height: 1.3;
+            font-size: 10.5pt;
+        }
+
+        .tech-check {
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .tech-check.replaced { color: #dc2626; }
+        .tech-check.original { color: #166534; }
+
+        #preview-wrapper {
+            transform-origin: top center;
+            transition: transform 0.3s ease;
+        }
+
+        .mobile-tab-content {
+            display: none;
+            height: 100%;
+            overflow-y: auto;
+        }
+        .mobile-tab-content.active {
+            display: block;
+        }
+
+        /* --- Modal Styles --- */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 100; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.5); 
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(2px);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            position: relative;
+            animation: modalFadeIn 0.2s ease-out;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+
+        @keyframes modalFadeIn {
+            from {opacity: 0; transform: scale(0.95);}
+            to {opacity: 1; transform: scale(1);}
+        }
+
+        @media (min-width: 768px) {
+            .mobile-tab-content {
+                display: block !important;
+                height: 100% !important;
+                overflow-y: auto !important;
+            }
+            #preview-wrapper {
+                transform: none !important;
+            }
+        }
+
+        /* --- CẤU HÌNH IN ẤN (FIXED) --- */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0; 
+            }
+            
+            body {
+                margin: 0;
+                padding: 0;
+                background-color: white;
+                height: auto !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+
+            header, #mobile-nav, #input-panel, .no-print, .hidden-print, .modal {
+                display: none !important;
+            }
+
+            #preview-panel {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            #preview-wrapper {
+                transform: none !important;
+                width: 100% !important;
+            }
+
+            #printable-area {
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .page-container {
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 210mm !important;
+                height: 290mm !important; 
+                max-height: 290mm !important;
+                overflow: hidden !important; 
+                page-break-after: always !important; 
+                position: relative !important;
+                display: block !important;
+            }
+
+            .page-container:last-child {
+                page-break-after: auto !important;
+            }
+
+            .warranty-card {
+                padding: 10mm 15mm !important; 
+                width: 100% !important;
+                height: 100% !important;
+                border: none !important;
+            }
+            
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <!-- Header App -->
+    <header class="bg-green-700 text-white p-3 shadow-md no-print shrink-0 z-20">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-lg md:text-xl font-bold truncate"><i class="fas fa-file-contract me-2"></i>POLY STORE BH</h1>
+            <div class="flex gap-2">
+                <!-- Nút Thông Tin Mới -->
+                <button onclick="showInfoModal()" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-1.5 px-3 md:py-2 md:px-4 rounded shadow transition text-sm md:text-base flex items-center">
+                    <i class="fas fa-info-circle me-1 md:me-2"></i> <span class="hidden md:inline">Thông Tin</span><span class="md:hidden">Info</span>
+                </button>
+                <button onclick="window.print()" class="bg-white text-green-700 hover:bg-green-50 font-bold py-1.5 px-3 md:py-2 md:px-4 rounded shadow transition text-sm md:text-base flex items-center">
+                    <i class="fas fa-print me-1 md:me-2"></i> <span class="hidden md:inline">In Phiếu</span><span class="md:hidden">In</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <div class="flex flex-1 overflow-hidden relative">
+        
+        <!-- PANEL 1: Form nhập liệu -->
+        <div id="input-panel" class="mobile-tab-content active w-full md:w-1/3 bg-white border-r border-gray-200 z-10 md:block pb-20 md:pb-0">
+            <div class="p-4 md:p-6">
+                <div class="mb-4 bg-yellow-50 p-2 border border-yellow-200 rounded text-xs text-yellow-800">
+                    <i class="fas fa-info-circle"></i> Nhập thông tin. Chuyển tab "Xem Phiếu" để kiểm tra.
+                </div>
+
+                <h2 class="text-lg font-semibold mb-4 text-green-700 border-b pb-2">1. Thông Tin Chung</h2>
+                
+                <form id="warrantyForm" class="space-y-3">
+                    <!-- Fields Trang 1 -->
+                    <div class="space-y-3">
+                        <input type="text" id="custName" class="w-full border p-2 rounded text-sm font-bold bg-green-50 focus:ring-1 focus:ring-green-500 outline-none" placeholder="Họ tên khách (Tự điền vào ký tên)" oninput="updatePreview()">
+                        <input type="text" id="custPhone" class="w-full border p-2 rounded text-sm focus:ring-1 focus:ring-green-500 outline-none" placeholder="SĐT" oninput="updatePreview()">
+                        <input type="text" id="custAddr" class="w-full border p-2 rounded text-sm focus:ring-1 focus:ring-green-500 outline-none" placeholder="Địa chỉ" oninput="updatePreview()">
+                        <input type="text" id="custCCCD" class="w-full border p-2 rounded text-sm focus:ring-1 focus:ring-green-500 outline-none" placeholder="Số CCCD" oninput="updatePreview()">
+                        
+                        <div class="border-t pt-2"></div>
+                        <input type="text" id="prodType" class="w-full border p-2 rounded text-sm focus:ring-1 focus:ring-green-500 outline-none" placeholder="Loại sản phẩm" oninput="updatePreview()">
+                        <input type="text" id="prodModel" class="w-full border p-2 rounded text-sm focus:ring-1 focus:ring-green-500 outline-none" placeholder="Model/Màu" oninput="updatePreview()">
+                        <input type="text" id="prodIMEI" class="w-full border p-2 rounded text-sm font-bold bg-green-50 focus:ring-1 focus:ring-green-500 outline-none uppercase" placeholder="Số IMEI/SN (Quan trọng)" oninput="updatePreview()">
+                        <input type="text" id="prodAccessory" class="w-full border p-2 rounded text-sm focus:ring-1 focus:ring-green-500 outline-none" placeholder="Phụ kiện kèm theo" oninput="updatePreview()">
+                        <input type="text" id="prodCondition" class="w-full border p-2 rounded text-sm focus:ring-1 focus:ring-green-500 outline-none" placeholder="Tình trạng nhận" oninput="updatePreview()">
+
+                        <div class="border-t pt-2"></div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="war1doi1" class="w-full border p-2 rounded text-sm focus:ring-1 focus:ring-green-500 outline-none" placeholder="TG 1 Đổi 1" oninput="updatePreview()">
+                            <input type="text" id="warRepair" class="w-full border p-2 rounded text-sm focus:ring-1 focus:ring-green-500 outline-none" placeholder="TG Sửa chữa" oninput="updatePreview()">
+                        </div>
+                        <input type="text" id="warBattery" class="w-full border p-2 rounded text-sm focus:ring-1 focus:ring-green-500 outline-none" placeholder="BH Pin" oninput="updatePreview()">
+                        <input type="text" id="giftAcc" class="w-full border p-2 rounded text-sm focus:ring-1 focus:ring-green-500 outline-none" placeholder="Quà tặng" oninput="updatePreview()">
+                    </div>
+
+                    <h2 class="text-lg font-semibold mt-6 mb-2 text-green-700 border-b pb-2">2. Check Lỗi (Trang 2)</h2>
+                    <p class="text-xs text-gray-500 mb-2">Tick chọn = (✓) Đã thay. Không tick = (✗) Nguyên bản.</p>
+
+                    <div class="bg-gray-50 p-3 rounded space-y-3 text-sm border border-gray-100">
+                        <div>
+                            <div class="font-bold text-gray-700 mb-1">Ngoại hình</div>
+                            <div class="flex gap-4">
+                                <label class="flex items-center"><input type="checkbox" id="chkLung" class="mr-2" onchange="updatePreview()"> Lưng</label>
+                                <label class="flex items-center"><input type="checkbox" id="chkSuon" class="mr-2" onchange="updatePreview()"> Sườn</label>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="font-bold text-gray-700 mb-1">Màn hình</div>
+                            <div class="flex flex-col gap-1">
+                                <label class="flex items-center"><input type="checkbox" id="chkEpKinh" class="mr-2" onchange="updatePreview()"> Đã qua ép kính</label>
+                                <label class="flex items-center"><input type="checkbox" id="chkManZin" class="mr-2" onchange="updatePreview()"> Thay màn hình zin</label>
+                                <label class="flex items-center"><input type="checkbox" id="chkManLK" class="mr-2" onchange="updatePreview()"> Thay màn linh kiện</label>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="font-bold text-gray-700 mb-1">Pin</div>
+                            <label class="flex items-center mb-1"><input type="checkbox" id="chkPinZin" class="mr-2" onchange="updatePreview()"> Pin zin theo máy</label>
+                            <div class="ml-2 pl-2 border-l-2 border-gray-200 space-y-2">
+                                <div>
+                                    <label class="flex items-center text-xs mb-1"><input type="checkbox" id="chkPinChuan" class="mr-2" onchange="updatePreview()"> Pin Chuẩn</label>
+                                    <input type="text" id="txtPinChuan" class="w-full border p-1 rounded text-xs bg-white" placeholder="Loại (Pisen/EU...)" oninput="updatePreview()">
+                                </div>
+                                <div>
+                                    <label class="flex items-center text-xs mb-1"><input type="checkbox" id="chkPinCao" class="mr-2" onchange="updatePreview()"> Pin DL Cao</label>
+                                    <input type="text" id="txtPinCao" class="w-full border p-1 rounded text-xs bg-white" placeholder="Loại (Bison...)" oninput="updatePreview()">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <div class="font-bold text-gray-700 mb-1">Camera</div>
+                                <label class="flex items-center text-xs mb-1"><input type="checkbox" id="chkCamTruoc" class="mr-2" onchange="updatePreview()"> Trước</label>
+                                <label class="flex items-center text-xs"><input type="checkbox" id="chkCamSau" class="mr-2" onchange="updatePreview()"> Sau</label>
+                            </div>
+                            <div>
+                                <div class="font-bold text-gray-700 mb-1">Mainboard</div>
+                                <label class="flex items-center text-xs"><input type="checkbox" id="chkMain" class="mr-2" onchange="updatePreview()"> Đã sửa</label>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="font-bold text-gray-700 mb-1">Khác</div>
+                            <label class="flex items-center"><input type="checkbox" id="chkCloud" class="mr-2" checked onchange="updatePreview()"> Chưa dính iCloud / Act OK</label>
+                        </div>
+                        <div class="mt-2">
+                            <label class="block text-xs font-bold mb-1">Ghi chú thêm:</label>
+                            <textarea id="txtNotes" rows="2" class="w-full border p-2 rounded text-sm bg-white" placeholder="Ghi chú khác..." oninput="updatePreview()"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 pb-8">
+                        <button type="button" onclick="resetForm()" class="w-full bg-gray-200 text-gray-700 py-3 rounded-lg hover:bg-gray-300 font-bold">
+                            <i class="fas fa-redo me-2"></i>Làm Mới Form
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- PANEL 2: Xem trước (Preview) -->
+        <div id="preview-panel" class="mobile-tab-content w-full md:w-2/3 bg-gray-500 md:block pb-20 md:pb-0 relative">
+            
+            <!-- Nút Zoom cho Desktop -->
+            <div class="hidden md:flex absolute top-4 right-4 z-20 gap-2 no-print">
+                <button onclick="zoomPreview(0.1)" class="bg-white p-2 rounded shadow hover:bg-gray-100"><i class="fas fa-search-plus"></i></button>
+                <button onclick="zoomPreview(-0.1)" class="bg-white p-2 rounded shadow hover:bg-gray-100"><i class="fas fa-search-minus"></i></button>
+            </div>
+
+            <div class="p-4 md:p-8 flex justify-center min-h-full overflow-x-hidden">
+                <div id="preview-wrapper">
+                    <div id="printable-area">
+                        
+                        <!-- ====== TRANG 1 ====== -->
+                        <div class="page-container">
+                            <div class="warranty-card">
+                                <!-- Header Updated -->
+                                <div class="mb-8">
+                                    <div class="flex justify-between items-start border-b-2 border-green-700 pb-2 mb-4">
+                                        <div>
+                                            <h1 class="text-4xl font-black text-green-700 tracking-wider" style="font-family: 'Roboto', sans-serif;">POLY Store</h1>
+                                        </div>
+                                        <div class="text-right text-sm">
+                                            <p>Đ/c: 170/4/2 Bùi Đình Túy, P.12, Q. Bình Thạnh, TP. HCM</p>
+                                            <p class="font-bold text-green-800">Hotline: 0902.96.0804</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="text-center">
+                                        <h1 class="text-3xl font-bold uppercase text-green-700 underline decoration-2 underline-offset-4">PHIẾU BẢO HÀNH</h1>
+                                        <p class="italic text-sm">(Kiêm biên nhận)</p>
+                                    </div>
+                                </div>
+
+                                <!-- 1. KHÁCH HÀNG (Căn chỉnh baseline) -->
+                                <div class="section-title text-green-800">1. THÔNG TIN KHÁCH HÀNG</div>
+                                <div class="flex items-baseline mb-1">
+                                    <span class="w-24 shrink-0 font-bold">Họ và tên:</span>
+                                    <div class="dotted-line"><span class="input-value uppercase" id="prevCustName"></span></div>
+                                </div>
+                                <div class="flex items-baseline mb-1">
+                                    <span class="w-24 shrink-0 font-bold">Số điện thoại:</span>
+                                    <div class="dotted-line"><span class="input-value" id="prevCustPhone"></span></div>
+                                </div>
+                                <div class="flex items-baseline mb-1">
+                                    <span class="w-24 shrink-0 font-bold">Địa chỉ:</span>
+                                    <div class="dotted-line"><span class="input-value" id="prevCustAddr"></span></div>
+                                </div>
+                                <div class="flex items-baseline mb-1">
+                                    <span class="w-24 shrink-0 font-bold">Số CCCD:</span>
+                                    <div class="dotted-line"><span class="input-value" id="prevCustCCCD"></span></div>
+                                </div>
+
+                                <!-- 2. SẢN PHẨM -->
+                                <div class="section-title text-green-800">2. THÔNG TIN SẢN PHẨM</div>
+                                <div class="flex items-baseline mb-1">
+                                    <span class="w-40 shrink-0 font-bold">Loại sản phẩm:</span>
+                                    <div class="dotted-line"><span class="input-value" id="prevProdType"></span></div>
+                                </div>
+                                <div class="flex items-baseline mb-1">
+                                    <span class="w-40 shrink-0 font-bold">Model/Màu:</span>
+                                    <div class="dotted-line"><span class="input-value" id="prevProdModel"></span></div>
+                                </div>
+                                <div class="flex items-baseline mb-1">
+                                    <span class="w-40 shrink-0 font-bold">Số IMEI/SN:</span>
+                                    <div class="dotted-line"><span class="input-value font-bold" id="prevProdIMEI"></span></div>
+                                </div>
+                                <div class="flex items-baseline mb-1">
+                                    <span class="w-40 shrink-0 font-bold">Phụ kiện kèm theo:</span>
+                                    <div class="dotted-line"><span class="input-value" id="prevProdAccessory"></span></div>
+                                </div>
+                                <div class="flex items-baseline mb-1">
+                                    <span class="w-40 shrink-0 font-bold">Tình trạng khi nhận:</span>
+                                    <div class="dotted-line"><span class="input-value" id="prevProdCondition"></span></div>
+                                </div>
+
+                                <!-- 3. CHÍNH SÁCH -->
+                                <div class="section-title text-green-800">3. CHÍNH SÁCH BẢO HÀNH</div>
+                                <div class="flex items-baseline mb-1">
+                                    <span class="shrink-0 mr-2 font-bold">Thời hạn bảo hành:</span>
+                                    <span class="mr-1 font-bold">(✓) 1 đổi 1</span>
+                                    <div class="dotted-line w-24 flex-grow-0" style="width: 100px;"><span class="input-value" id="prevWar1doi1"></span></div>
+                                    <span class="mx-2"></span>
+                                    <span class="mr-1 font-bold">(✓) Sửa chữa</span>
+                                    <div class="dotted-line flex-grow"><span class="input-value" id="prevWarRepair"></span></div>
+                                </div>
+                                <div class="flex items-baseline mb-1">
+                                    <span class="shrink-0 mr-2 font-bold">Thời hạn bảo hành PIN :</span>
+                                    <div class="dotted-line"><span class="input-value" id="prevWarBattery"></span></div>
+                                </div>
+                                <div class="flex items-baseline mb-3">
+                                    <span class="shrink-0 mr-2 font-bold">Loại phụ kiện tặng  :</span>
+                                    <div class="dotted-line"><span class="input-value" id="prevGiftAcc"></span></div>
+                                </div>
+                                
+                                <div class="font-bold mb-2 underline text-green-800">Đủ điều kiện bảo hành khi sản phẩm không bị các lỗi như sau:</div>
+                                <div class="text-sm space-y-1">
+                                    <p class="policy-text">- Sản phẩm va đập, cấn móp hoặc có dấu hiệu tác động vật lý, quý khách vui lòng kiểm tra ngoại hình sản phẩm tại shop. Có các dấu hiệu nhận biết cơ bản (nút tăng giảm âm lượng, nút nguồn bị móp méo, không bấm được, chân sạc bị gãy, lỗi chân sim v.v).</p>
+                                    <p class="policy-text">- Sản phẩm bị cháy nổ, chập vỉ, có dấu hiệu chân sạc bị cháy, chập mạch (thường xảy ra khi sử dụng bộ sạc không chính hãng, không đủ tiêu chuẩn, kết cấu ổ điện chập chờn, cúp điện đột ngột hoặc môi trường sử dụng có độ ẩm cao).</p>
+                                    <p class="policy-text">- Sản phẩm bị vào nước, ẩm nước với các dấu hiệu cơ bản là viền sét đỏ, ốc vít sét, màn hình bị lưu ảnh, bị loang màu.</p>
+                                    <p class="policy-text">- Các lỗi về phần mềm như các APP Zalo, Xem phim, VieOn, Instagarm v.v vì có thể ngay thời điểm đó các app bên thứ 3 chưa tối ưu được với hệ điều hành.</p>
+                                    <p class="policy-text">- Khách hàng quên mật khẩu Apple ID (tài khoản iCloud)</p>
+                                    <p class="policy-text">- Màn hình bị sọc, đốm đen, vàng, trắng</p>
+                                    <p class="policy-text">- Không còn tem bảo hành (bong tróc, bị tháo gỡ, tẩy xóa)</p>
+                                </div>
+
+                                <!-- 4. CAM KẾT -->
+                                <div class="section-title text-green-800">4. CAM KẾT</div>
+                                <p class="mb-1 text-sm">- Hoàn tiền 100% nếu không đúng cam kết.</p>
+                                <p class="mb-8 text-sm italic text-gray-500">(Vui lòng kiểm tra chi tiết linh kiện và ký xác nhận ở trang sau)</p>
+                                
+                                <div class="absolute bottom-0 left-0 w-full h-2 bg-green-700"></div>
+                            </div>
+                        </div>
+
+                        <!-- ====== TRANG 2 ====== -->
+                        <div class="page-container">
+                            <div class="warranty-card">
+                                
+                                <div class="text-center mb-6">
+                                    <h2 class="text-2xl font-bold uppercase mt-2 text-black underline decoration-2 underline-offset-4">CAM KẾT CHẤT LƯỢNG SẢN PHẨM</h2>
+                                </div>
+
+                                <div class="flex justify-end mb-4 font-bold text-sm border-b pb-2">
+                                    <span class="mr-6 text-red-600">(✓) = Đã thay</span>
+                                    <span class="text-green-700">(✗) = Nguyên bản</span>
+                                </div>
+
+                                <div class="flex items-baseline mb-6">
+                                    <span class="w-32 shrink-0 font-bold">IMEI / SERIAL :</span>
+                                    <div class="dotted-line"><span class="input-value font-bold text-lg" id="prevPage2IMEI"></span></div>
+                                </div>
+
+                                <div class="space-y-3 text-base leading-relaxed">
+                                    <div>
+                                        <div class="font-bold uppercase text-sm border-b border-gray-300 mb-2">Ngoại hình – Khung – Lưng</div>
+                                        <div class="flex justify-between pl-4"><span>- Thay mặt lưng</span><span class="tech-check" id="valLung"></span></div>
+                                        <div class="flex justify-between pl-4"><span>- Thay khung / sườn</span><span class="tech-check" id="valSuon"></span></div>
+                                    </div>
+
+                                    <div>
+                                        <div class="font-bold uppercase text-sm border-b border-gray-300 mb-2 mt-2">Màn hình</div>
+                                        <div class="flex justify-between pl-4"><span>- Đã qua ép kính</span><span class="tech-check" id="valEpKinh"></span></div>
+                                        <div class="flex justify-between pl-4"><span>- Thay màn hình zin</span><span class="tech-check" id="valManZin"></span></div>
+                                        <div class="flex justify-between pl-4"><span>- Thay màn linh kiện</span><span class="tech-check" id="valManLK"></span></div>
+                                    </div>
+
+                                    <div>
+                                        <div class="font-bold uppercase text-sm border-b border-gray-300 mb-2 mt-2">Pin</div>
+                                        <div class="flex justify-between pl-4"><span>- Pin zin theo máy</span><span class="tech-check" id="valPinZin"></span></div>
+                                        <div class="flex justify-between pl-4 items-baseline">
+                                            <span class="shrink-0">- Thay pin dung lượng chuẩn (Pisen/Baseus/EU...):</span>
+                                            <div class="dotted-line mx-2"><span class="input-value" id="valPinChuanText"></span></div>
+                                            <span class="tech-check" id="valPinChuan"></span>
+                                        </div>
+                                        <div class="flex justify-between pl-4 items-baseline">
+                                            <span class="shrink-0">- Thay pin dung lượng cao (Pisen/Bison...):</span>
+                                            <div class="dotted-line mx-2"><span class="input-value" id="valPinCaoText"></span></div>
+                                            <span class="tech-check" id="valPinCao"></span>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="font-bold uppercase text-sm border-b border-gray-300 mb-2 mt-2">Camera</div>
+                                        <div class="flex justify-between pl-4"><span>- Thay camera trước</span><span class="tech-check" id="valCamTruoc"></span></div>
+                                        <div class="flex justify-between pl-4"><span>- Thay camera sau</span><span class="tech-check" id="valCamSau"></span></div>
+                                    </div>
+
+                                    <div>
+                                        <div class="font-bold uppercase text-sm border-b border-gray-300 mb-2 mt-2">Mainboard – Chức năng</div>
+                                        <div class="flex justify-between pl-4"><span>- Main đã qua sửa chữa</span><span class="tech-check" id="valMain"></span></div>
+                                    </div>
+
+                                    <div>
+                                        <div class="font-bold uppercase text-sm border-b border-gray-300 mb-2 mt-2">Khác</div>
+                                        <div class="flex justify-between pl-4"><span>- Máy chưa dính iCloud, Kiểm tra Activations Lock OK</span><span class="tech-check" id="valCloud"></span></div>
+                                    </div>
+
+                                    <div class="mt-4">
+                                        <div class="dotted-line dots-visible w-full mb-6 relative"><span class="input-value" id="valNotes1" style="top:-5px; font-weight:normal;"></span></div>
+                                        <div class="dotted-line dots-visible w-full mb-6"></div>
+                                    </div>
+                                </div>
+
+                                 <div class="flex justify-end mt-4 px-12 text-center">
+                                    <div class="flex flex-col items-center">
+                                        <p class="italic text-sm mb-1" id="currentDate1"></p>
+                                        <p class="font-bold">Khách hàng xác nhận</p>
+                                        <p class="text-xs italic mb-24">(Đã nghe tư vấn & đồng ý)</p>
+                                        <p class="font-bold uppercase text-lg" id="prevSignatureName"></p>
+                                    </div>
+                                </div>
+
+                                <div class="absolute bottom-0 left-0 w-full h-2 bg-green-700"></div>
+                            </div>
+                        </div>
+
+                        <!-- ====== TRANG 3 ====== -->
+                        <div class="page-container">
+                            <div class="warranty-card">
+                                <div class="text-center mb-6">
+                                    <h2 class="text-2xl font-bold uppercase mt-2 text-black underline decoration-2 underline-offset-4">QUY ĐỊNH & QUY TRÌNH BẢO HÀNH</h2>
+                                </div>
+
+                                <div class="text-[11pt] space-y-4">
+                                    <p class="italic text-center font-bold text-green-800 mb-4">(Áp dụng cho chế độ 1 Đổi 1 và Bảo hành sửa chữa)</p>
+                                    <div>
+                                        <div class="font-bold uppercase text-sm border-b border-gray-300 mb-1 text-green-700">1. Quy trình tiếp nhận bảo hành</div>
+                                        <ul class="list-disc pl-5 space-y-1">
+                                            <li>Shop tiếp nhận máy và ghi nhận thông tin.</li>
+                                            <li>Kiểm tra – xác định lỗi & thông báo tình trạng bảo hành cho khách.</li>
+                                            <li>Thời gian xử lý: <strong>3 – 15 ngày</strong> tùy theo mức độ và linh kiện.</li>
+                                            <li>Nếu quá 15 ngày không xử lý được: <br> → Shop sẽ đổi 1 sản phẩm khác tương đương theo chính sách 1 Đổi 1.</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold uppercase text-sm border-b border-gray-300 mb-1 text-green-700 mt-3">2. Quy trình 1 Đổi 1</div>
+                                        <ul class="list-disc pl-5 space-y-1">
+                                            <li>Tiếp nhận yêu cầu đổi sản phẩm.</li>
+                                            <li>Đánh giá và xác định tình trạng sản phẩm.</li>
+                                            <li>Kiểm tra tồn kho: <ul class="list-none pl-2"><li>- Có hàng: đổi ngay lập tức cho khách.</li><li>- Không có hàng: thông báo thời gian chờ (tối đa 7 ngày).</li></ul></li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold uppercase text-sm border-b border-gray-300 mb-1 text-green-700 mt-3">3. Quy định 1 Đổi 1</div>
+                                        <p class="mb-1">Khách sẽ được đổi một sản phẩm tương đương, dựa trên tình trạng thực tế của máy tại thời điểm đổi.</p>
+                                        <div class="bg-gray-50 p-2 rounded text-sm italic border border-gray-200"><strong>Ví dụ minh họa:</strong><br>Khách mua iPhone 11 Pin 100%, sau thời gian sử dụng còn 95%, nhưng máy bị lỗi.<br>→ Shop sẽ đổi máy pin 95%, ngoại hình và giá trị tương đương.</div>
+                                        <p class="mt-1">Khách có thể đổi lên sản phẩm khác và bù phần chênh lệch nếu muốn nâng cấp.</p>
+                                    </div>
+                                    <div class="border-t-2 border-dashed border-gray-300 my-4"></div>
+                                    <div>
+                                        <h3 class="text-xl font-bold text-center text-green-700 uppercase mb-2">QUY TRÌNH KIỂM TRA LỖI PIN</h3>
+                                        <p class="text-center italic text-sm mb-3">(Áp dụng cho iPhone/iPad trước khi kết luận lỗi Pin)</p>
+                                        <div class="font-bold text-sm text-green-700">1. Chuẩn bị trước khi kiểm tra</div>
+                                        <ul class="list-disc pl-5 space-y-1 text-sm mb-2">
+                                            <li>Xóa toàn bộ dữ liệu: Cài đặt chung > Chuyển hoặc đặt lại iPhone > Xóa tất cả nội dung và cài đặt.</li>
+                                            <li>Sạc đầy pin đến 100%. Tắt ứng dụng nền.</li>
+                                            <li>Tắt các kết nối không cần thiết: Wi-Fi, Bluetooth, Dịch vụ định vị.</li>
+                                            <li>Đặt độ sáng màn hình và âm lượng ở mức 50%.</li>
+                                        </ul>
+                                        <div class="font-bold text-sm text-green-700 mt-2">2. Kiểm tra thời lượng pin chờ</div>
+                                        <ul class="list-disc pl-5 space-y-1 text-sm mb-2">
+                                            <li>Đặt máy ở chế độ khóa màn hình – không sử dụng. Để máy nghỉ trong 24 giờ.</li>
+                                            <li><strong>Đánh giá kết quả:</strong> Nếu pin tụt 10–15% trong 24 giờ → Có dấu hiệu pin yếu hoặc lỗi nguồn.</li>
+                                        </ul>
+                                        <div class="font-bold text-sm text-green-700 mt-2">3. Kiểm tra thời lượng sử dụng thực tế</div>
+                                        <ul class="list-disc pl-5 space-y-1 text-sm">
+                                            <li>Thực hiện các tác vụ: Duyệt web, xem video online, xem phim dài (YouTube, Netflix...), sử dụng ứng dụng văn phòng (Notes, Word...).</li>
+                                            <li>Giữ máy bật màn hình liên tục trong quá trình kiểm tra.</li>
+                                            <li><strong>Đánh giá kết quả:</strong> Nếu tiêu hao pin >30% mỗi giờ với các tác vụ cơ bản → có thể là dấu hiệu pin lỗi hoặc pin chai.</li>
+                                            <li class="italic text-red-600">Lưu ý: Không áp dụng cho các ứng dụng nặng như game, đồ họa, dựng video.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="absolute bottom-0 left-0 w-full h-2 bg-green-700"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Info Modal -->
+    <div id="infoModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center border-b pb-2 mb-4">
+                <h3 class="text-lg font-bold text-green-700">Thông Tin Bảo Hành</h3>
+                <button onclick="closeInfoModal()" class="text-gray-500 hover:text-red-500 text-xl font-bold">&times;</button>
+            </div>
+            <div id="infoContent" class="text-sm space-y-3 mb-6 bg-gray-50 p-3 rounded border border-gray-200 overflow-y-auto max-h-[60vh]"></div>
+            <div class="flex gap-2">
+                <button onclick="copyInfo()" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded font-bold transition"><i class="fas fa-copy me-2"></i>Copy</button>
+                <button onclick="closeInfoModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 rounded font-bold transition">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <div id="mobile-nav" class="md:hidden fixed bottom-0 left-0 w-full bg-white border-t border-gray-300 flex z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.1)]">
+        <button onclick="switchTab('input')" id="tab-input" class="flex-1 py-3 text-center text-green-700 font-bold border-t-2 border-green-700 bg-green-50"><i class="fas fa-edit mb-1 block"></i> Nhập Liệu</button>
+        <button onclick="switchTab('preview')" id="tab-preview" class="flex-1 py-3 text-center text-gray-500 font-medium hover:bg-gray-50"><i class="fas fa-eye mb-1 block"></i> Xem Phiếu</button>
+    </div>
+
+    <script>
+        function getValue(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+        function getInnerText(id) { const el = document.getElementById(id); return el ? el.innerText : ''; }
+
+        function updatePreview() {
+            const today = new Date();
+            const dateStr = `Ngày ${today.getDate()} tháng ${today.getMonth() + 1} năm ${today.getFullYear()}`;
+            const dateEl1 = document.getElementById('currentDate1');
+            if (dateEl1) dateEl1.innerText = dateStr;
+
+            const custName = getValue('custName');
+            const custNameEl = document.getElementById('prevCustName');
+            if(custNameEl) custNameEl.innerText = custName;
+            
+            const sigNameEl = document.getElementById('prevSignatureName');
+            if(sigNameEl) sigNameEl.innerText = custName;
+
+            document.getElementById('prevCustPhone').innerText = getValue('custPhone');
+            document.getElementById('prevCustAddr').innerText = getValue('custAddr');
+            document.getElementById('prevCustCCCD').innerText = getValue('custCCCD');
+
+            document.getElementById('prevProdType').innerText = getValue('prodType');
+            document.getElementById('prevProdModel').innerText = getValue('prodModel');
+            
+            // Force Uppercase for IMEI
+            const imei = getValue('prodIMEI').toUpperCase();
+            document.getElementById('prevProdIMEI').innerText = imei;
+            document.getElementById('prevPage2IMEI').innerText = imei;
+
+            document.getElementById('prevProdAccessory').innerText = getValue('prodAccessory');
+            document.getElementById('prevProdCondition').innerText = getValue('prodCondition');
+
+            document.getElementById('prevWar1doi1').innerText = getValue('war1doi1');
+            document.getElementById('prevWarRepair').innerText = getValue('warRepair');
+            document.getElementById('prevWarBattery').innerText = getValue('warBattery');
+            document.getElementById('prevGiftAcc').innerText = getValue('giftAcc');
+
+            const setCheck = (id, targetId) => {
+                const checkEl = document.getElementById(id);
+                const el = document.getElementById(targetId);
+                if (checkEl && el) {
+                    if (checkEl.checked) {
+                        el.innerText = "(✓) Đã thay";
+                        el.className = "tech-check replaced";
+                    } else {
+                        el.innerText = "(✗) Nguyên bản";
+                        el.className = "tech-check original";
+                    }
+                }
+            };
+            
+            setCheck('chkLung', 'valLung');
+            setCheck('chkSuon', 'valSuon');
+            setCheck('chkEpKinh', 'valEpKinh');
+            setCheck('chkManZin', 'valManZin');
+            setCheck('chkManLK', 'valManLK');
+            setCheck('chkPinZin', 'valPinZin');
+            
+            const chkPinChuan = document.getElementById('chkPinChuan');
+            if (chkPinChuan) {
+                const isPinChuan = chkPinChuan.checked;
+                const pinChuanEl = document.getElementById('valPinChuan');
+                if(pinChuanEl) {
+                    pinChuanEl.innerText = isPinChuan ? "(✓)" : "(✗)";
+                    pinChuanEl.className = isPinChuan ? "tech-check replaced" : "tech-check original";
+                }
+                document.getElementById('valPinChuanText').innerText = getValue('txtPinChuan');
+            }
+
+            const chkPinCao = document.getElementById('chkPinCao');
+            if (chkPinCao) {
+                const isPinCao = chkPinCao.checked;
+                const pinCaoEl = document.getElementById('valPinCao');
+                if(pinCaoEl) {
+                    pinCaoEl.innerText = isPinCao ? "(✓)" : "(✗)";
+                    pinCaoEl.className = isPinCao ? "tech-check replaced" : "tech-check original";
+                }
+                document.getElementById('valPinCaoText').innerText = getValue('txtPinCao');
+            }
+
+            setCheck('chkCamTruoc', 'valCamTruoc');
+            setCheck('chkCamSau', 'valCamSau');
+            setCheck('chkMain', 'valMain');
+
+            const chkCloud = document.getElementById('chkCloud');
+            if (chkCloud) {
+                const isCloudOk = chkCloud.checked;
+                const cloudEl = document.getElementById('valCloud');
+                if(cloudEl) {
+                    if (isCloudOk) {
+                        cloudEl.innerText = "(✓) OK";
+                        cloudEl.className = "tech-check original"; 
+                    } else {
+                        cloudEl.innerText = "(✗) Chưa kiểm tra / Có iCloud";
+                        cloudEl.className = "tech-check replaced"; 
+                    }
+                }
+            }
+
+            const notesEl = document.getElementById('valNotes1');
+            if(notesEl) notesEl.innerText = getValue('txtNotes');
+        }
+
+        function showInfoModal() {
+            const modal = document.getElementById('infoModal');
+            const content = document.getElementById('infoContent');
+            const today = new Date();
+            const dateStr = `${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`;
+            
+            const custName = getValue('custName') || '(Chưa nhập tên)';
+            const custPhone = getValue('custPhone') || '(Chưa nhập SĐT)';
+            const custAddr = getValue('custAddr') || '(Chưa nhập địa chỉ)';
+            const custCCCD = getValue('custCCCD') || '(Chưa nhập CCCD)'; 
+            
+            const prodName = getValue('prodType') + ' ' + getValue('prodModel');
+            const prodIMEI = getValue('prodIMEI').toUpperCase() || 'No IMEI';
+            const prodCondition = getValue('prodCondition') || 'Chưa ghi tình trạng';
+            const warranty = `1 Đổi 1: ${getValue('war1doi1')} | Sửa: ${getValue('warRepair')} | Pin: ${getValue('warBattery')}`;
+
+            const displayText = `*BÁO CÁO BẢO HÀNH*\n` +
+                `📅 Ngày: ${dateStr}\n` +
+                `--------------------------\n` +
+                `👤 Khách: ${custName}\n` +
+                `🆔 CCCD: ${custCCCD}\n` +
+                `📞 SĐT: ${custPhone}\n` +
+                `🏠 Đ/c: ${custAddr}\n` +
+                `--------------------------\n` +
+                `📱 Máy: ${prodName}\n` +
+                `🔢 IMEI: ${prodIMEI}\n` +
+                `ℹ️ Tình trạng: ${prodCondition}\n` +
+                `🛡️ Bảo hành: ${warranty}`;
+
+            content.innerHTML = displayText.replace(/\n/g, '<br>');
+            content.dataset.raw = displayText; 
+            modal.classList.add('show');
+        }
+
+        function closeInfoModal() {
+            document.getElementById('infoModal').classList.remove('show');
+        }
+
+        function copyInfo() {
+            const content = document.getElementById('infoContent').dataset.raw;
+            navigator.clipboard.writeText(content).then(() => {
+                alert('Đã sao chép thông tin!');
+            }).catch(err => {
+                const textArea = document.createElement("textarea");
+                textArea.value = content;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('Đã sao chép thông tin!');
+            });
+        }
+
+        function resetForm() {
+            if(confirm("Bạn có chắc muốn xóa hết dữ liệu form không?")) {
+                document.getElementById('warrantyForm').reset();
+                updatePreview();
+            }
+        }
+
+        function switchTab(tabName) {
+            const inputPanel = document.getElementById('input-panel');
+            const previewPanel = document.getElementById('preview-panel');
+            const tabInput = document.getElementById('tab-input');
+            const tabPreview = document.getElementById('tab-preview');
+
+            if (tabName === 'input') {
+                inputPanel.classList.add('active');
+                previewPanel.classList.remove('active');
+                tabInput.className = "flex-1 py-3 text-center text-green-700 font-bold border-t-2 border-green-700 bg-green-50";
+                tabPreview.className = "flex-1 py-3 text-center text-gray-500 font-medium hover:bg-gray-50";
+            } else {
+                inputPanel.classList.remove('active');
+                previewPanel.classList.add('active');
+                tabInput.className = "flex-1 py-3 text-center text-gray-500 font-medium hover:bg-gray-50";
+                tabPreview.className = "flex-1 py-3 text-center text-green-700 font-bold border-t-2 border-green-700 bg-green-50";
+                setTimeout(autoScaleMobile, 100);
+            }
+        }
+
+        function autoScaleMobile() {
+            if (window.innerWidth < 768) { 
+                const previewPanel = document.getElementById('preview-panel');
+                const wrapper = document.getElementById('preview-wrapper');
+                if (previewPanel && wrapper) {
+                    const containerWidth = previewPanel.offsetWidth;
+                    const targetWidth = 830; 
+                    const scale = (containerWidth - 20) / targetWidth;
+                    wrapper.style.transform = `scale(${Math.min(scale, 1)})`;
+                }
+            } else {
+                const wrapper = document.getElementById('preview-wrapper');
+                if(wrapper) wrapper.style.transform = 'none';
+            }
+        }
+        
+        let currentZoom = 1;
+        function zoomPreview(delta) {
+            if (window.innerWidth >= 768) {
+                currentZoom += delta;
+                if(currentZoom < 0.5) currentZoom = 0.5;
+                if(currentZoom > 1.5) currentZoom = 1.5;
+                document.getElementById('preview-wrapper').style.transform = `scale(${currentZoom})`;
+            }
+        }
+
+        window.addEventListener('resize', autoScaleMobile);
+        window.onload = function() {
+            updatePreview();
+            autoScaleMobile();
+        };
+    </script>
+</body>
+</html>
